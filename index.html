@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FocusFlow — Pomodoro Timer &amp; Task Management</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- Top Application Header -->
+    <header class="app-header">
+      <div class="header-top-row">
+        <div class="brand-area">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">FocusFlow</h1>
+            <p class="brand-subtitle">Plan • Focus • Track</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <button
+            type="button"
+            id="themeToggleBtn"
+            class="icon-btn"
+            aria-label="Toggle light or dark theme"
+            title="Toggle Theme"
+          >
+            <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="openSettingsBtn"
+            class="icon-btn"
+            aria-label="Open timer and goal settings"
+            title="Settings"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-meta-row">
+        <div class="header-clock-block" aria-label="Current Date and Time">
+          <span id="liveDate" class="live-date">--</span>
+          <span id="liveTime" class="live-time">--:--:--</span>
+        </div>
+
+        <div class="header-goal-widget" title="Daily Focus Goal Progress">
+          <div class="header-goal-labels">
+            <span>Daily Focus Goal</span>
+            <strong id="headerGoalText">0m / 6h 0m</strong>
+          </div>
+          <div class="mini-progress-track">
+            <div id="headerGoalBar" class="mini-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Banner Alert for Session Completion / Validation -->
+    <div id="toastBanner" class="toast-banner" role="status" aria-live="polite" hidden></div>
+
+    <!-- Three-Column Main Dashboard -->
+    <main class="dashboard-grid">
+      <!-- LEFT SECTION: TASK MANAGEMENT -->
+      <section class="panel task-panel" aria-labelledby="tasksHeading">
+        <div class="panel-header">
+          <h2 id="tasksHeading">Tasks &amp; Time Allocation</h2>
+          <button type="button" id="toggleTaskFormBtn" class="btn btn-primary btn-sm">
+            + New Task
+          </button>
+        </div>
+
+        <!-- Add / Edit Task Form -->
+        <form id="taskForm" class="task-form" novalidate>
+          <div class="form-header-row">
+            <strong id="taskFormModeLabel">Create Task</strong>
+            <button type="button" id="cancelEditBtn" class="btn-link" hidden>Cancel Edit</button>
+          </div>
+
+          <input type="hidden" id="editingTaskId" value="" />
+
+          <div class="form-field">
+            <label for="taskTitle">Task Title <span class="req">*</span></label>
+            <input
+              type="text"
+              id="taskTitle"
+              placeholder="e.g., Complete Indian Polity – Fundamental Rights"
+              maxlength="100"
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="taskDesc">Description (optional)</label>
+            <textarea
+              id="taskDesc"
+              rows="2"
+              placeholder="e.g., Revise Articles 12–35 and solve PYQs."
+              maxlength="240"
+            ></textarea>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="estHours">Est. Hours</label>
+              <input type="number" id="estHours" min="0" max="99" inputmode="numeric" value="1" />
+            </div>
+            <div class="form-field">
+              <label for="estMinutes">Est. Minutes</label>
+              <input type="number" id="estMinutes" min="0" max="59" step="5" inputmode="numeric" value="0" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="taskPriority">Priority</label>
+              <select id="taskPriority">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="taskCategory">Category / Subject</label>
+              <input
+                type="text"
+                id="taskCategory"
+                placeholder="e.g., GS Paper 2"
+                maxlength="40"
+              />
+            </div>
+          </div>
+
+          <div class="form-row-2 form-bottom-row">
+            <div class="form-field">
+              <label for="taskDueDate">Due Date (optional)</label>
+              <input type="date" id="taskDueDate" />
+            </div>
+            <div class="form-field form-submit-wrap">
+              <button type="submit" id="saveTaskBtn" class="btn btn-primary btn-full">
+                Add Task
+              </button>
+            </div>
+          </div>
+
+          <p id="formValidationMsg" class="validation-msg" role="alert" hidden></p>
+        </form>
+
+        <!-- Filter & Sort Controls -->
+        <div class="task-toolbar">
+          <div class="filter-pills" role="tablist" aria-label="Filter tasks by status">
+            <button type="button" class="pill-btn active" data-filter="all">All</button>
+            <button type="button" class="pill-btn" data-filter="pending">Pending</button>
+            <button type="button" class="pill-btn" data-filter="completed">Completed</button>
+          </div>
+
+          <select id="taskSortSelect" class="sort-select" aria-label="Sort tasks">
+            <option value="created">Sort: Recent</option>
+            <option value="priority">Sort: Priority</option>
+            <option value="dueDate">Sort: Due Date</option>
+          </select>
+        </div>
+
+        <!-- Task List -->
+        <div id="taskListContainer" class="task-list" role="list"></div>
+      </section>
+
+      <!-- CENTER SECTION: POMODORO TIMER -->
+      <section class="panel timer-panel" aria-labelledby="timerHeading">
+        <div class="panel-header timer-top-bar">
+          <h2 id="timerHeading">Pomodoro Focus Timer</h2>
+          <div class="session-mode-tabs" role="tablist" aria-label="Session Mode">
+            <button type="button" class="mode-tab active" data-mode="focus">Focus</button>
+            <button type="button" class="mode-tab" data-mode="shortBreak">Short Break</button>
+            <button type="button" class="mode-tab" data-mode="longBreak">Long Break</button>
+          </div>
+        </div>
+
+        <!-- Active Selected Task Callout -->
+        <div class="active-task-banner">
+          <span class="active-task-label">ACTIVE FOCUS TASK</span>
+          <div id="activeTaskName" class="active-task-name">
+            No task selected — select a pending task to track time
+          </div>
+          <div id="activeTaskTimeMeta" class="active-task-meta"></div>
+        </div>
+
+        <!-- Circular Countdown Ring -->
+        <div class="timer-ring-wrapper">
+          <svg class="timer-svg" viewBox="0 0 260 260" aria-hidden="true">
+            <circle class="ring-track" cx="130" cy="130" r="114"></circle>
+            <circle id="timerProgressRing" class="ring-progress" cx="130" cy="130" r="114"></circle>
+          </svg>
+
+          <div class="timer-center-readout">
+            <span id="sessionTypeBadge" class="session-badge">FOCUS SESSION</span>
+            <div id="timerDisplay" class="countdown-digits" aria-live="off">25:00</div>
+            <span id="sessionCycleIndicator" class="cycle-text">
+              Cycle 1 of 4 • 0 Completed Today
+            </span>
+          </div>
+        </div>
+
+        <!-- Timer Action Controls -->
+        <div class="timer-controls">
+          <button type="button" id="startResumeBtn" class="btn btn-primary btn-lg">
+            Start
+          </button>
+          <button type="button" id="pauseBtn" class="btn btn-secondary btn-lg" disabled>
+            Pause
+          </button>
+          <button type="button" id="resetBtn" class="btn btn-ghost btn-lg">
+            Reset
+          </button>
+          <button type="button" id="skipBtn" class="btn btn-ghost btn-lg">
+            Skip
+          </button>
+        </div>
+
+        <!-- Cycle Dots Indicator -->
+        <div class="cycle-dots-row" aria-label="Completed focus sessions before long break">
+          <div id="cycleDotsContainer" class="cycle-dots"></div>
+          <span id="cycleHelperLabel" class="cycle-helper">0 / 4 focus sessions toward Long Break</span>
+        </div>
+      </section>
+
+      <!-- RIGHT SECTION: PRODUCTIVITY OVERVIEW -->
+      <section class="panel stats-panel" aria-labelledby="statsHeading">
+        <div class="panel-header">
+          <h2 id="statsHeading">Productivity Overview</h2>
+          <span id="todayDateBadge" class="date-chip">Today</span>
+        </div>
+
+        <!-- Natural Language Daily Summary -->
+        <p id="dailySummaryText" class="daily-summary-callout">
+          Today you focused for 0 minutes and completed 0 out of 0 tasks.
+        </p>
+
+        <!-- Key Metrics Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Completed Tasks</span>
+            <strong id="statCompletedTasks" class="stat-value">0 / 0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Actual Focus Time</span>
+            <strong id="statActualFocus" class="stat-value">0m</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Focus Sessions</span>
+            <strong id="statCompletedSessions" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Remaining Task Time</span>
+            <strong id="statRemainingTime" class="stat-value">0m</strong>
+          </div>
+        </div>
+
+        <!-- Progress Bars -->
+        <div class="progress-block">
+          <div class="progress-label-row">
+            <span>Task Completion Progress</span>
+            <strong id="statTaskPct">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div id="statTaskBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-label-row">
+            <span>Planned vs. Actual Task Focus</span>
+            <strong id="statTimeCompareText">0m / 0m</strong>
+          </div>
+          <div class="progress-track">
+            <div id="statTimeBar" class="progress-fill accent-secondary" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Task-Wise Time Breakdown Table -->
+        <div class="breakdown-section">
+          <h3>Task-Wise Time Breakdown</h3>
+          <div id="taskBreakdownList" class="breakdown-list"></div>
+        </div>
+
+        <!-- Utility Actions: Export CSV & Reset Daily Stats -->
+        <div class="stats-footer-actions">
+          <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">
+            Export Daily CSV
+          </button>
+          <button type="button" id="resetDailyStatsBtn" class="btn btn-ghost btn-sm">
+            Reset Today's Stats
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">Pomodoro &amp; Goal Settings</h2>
+        <button type="button" id="closeSettingsBtn" class="icon-btn" aria-label="Close settings">&times;</button>
+      </div>
+
+      <form id="settingsForm" class="settings-form">
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="setFocusMin">Focus Duration (min)</label>
+            <input type="number" id="setFocusMin" min="1" max="180" inputmode="numeric" value="25" required />
+          </div>
+          <div class="form-field">
+            <label for="setShortBreakMin">Short Break (min)</label>
+            <input type="number" id="setShortBreakMin" min="1" max="60" inputmode="numeric" value="5" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="setLongBreakMin">Long Break (min)</label>
+            <input type="number" id="setLongBreakMin" min="1" max="90" inputmode="numeric" value="15" required />
+          </div>
+          <div class="form-field">
+            <label for="setSessionsBeforeLong">Sessions Before Long Break</label>
+            <input type="number" id="setSessionsBeforeLong" min="1" max="12" inputmode="numeric" value="4" required />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="setDailyGoalHours">Daily Focus Goal (hours)</label>
+          <input type="number" id="setDailyGoalHours" min="0.5" max="16" step="0.5" inputmode="decimal" value="6" required />
+        </div>
+
+        <div class="toggle-list">
+          <label class="checkbox-row">
+            <input type="checkbox" id="setAutoStartBreaks" />
+            <span>Auto-start breaks when a focus session finishes</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="setAutoStartFocus" />
+            <span>Auto-start next focus session when a break finishes</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="setSoundEnabled" checked />
+            <span>Play chime sound when a session finishes</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="setBrowserNotify" />
+            <span>Enable desktop browser notifications</span>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="restoreDefaultSettingsBtn" class="btn btn-ghost">
+            Restore Defaults
+          </button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRMATION MODAL -->
+  <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" hidden>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle">Delete Task?</h2>
+      </div>
+      <p id="deleteModalMessage" class="modal-body-text">
+        Are you sure you want to delete this task?
+      </p>
+      <div class="modal-footer">
+        <button type="button" id="cancelDeleteBtn" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Delete Task</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
